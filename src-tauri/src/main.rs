@@ -60,6 +60,18 @@ fn main() {
     // 目标机无 a11y DBus 服务时 GTK 会刷 dbind-WARNING,无害但吓人,提前关闭
     std::env::set_var("NO_AT_BRIDGE", "1");
 
+    // Wayland 会话下 GPU/EGL 异常会让 WebKit 加速合成把窗口画成全透明。
+    // 只在同时出现 WAYLAND_DISPLAY 和 DISPLAY(XWayland 兼容层)时禁用加速合成,
+    // 纯 X11 会话不受影响。必须在 GTK/WebKit 初始化前设置。
+    #[cfg(target_os = "linux")]
+    {
+        let has_wayland = std::env::var("WAYLAND_DISPLAY").map(|v| !v.is_empty()).unwrap_or(false);
+        let has_x11 = std::env::var("DISPLAY").map(|v| !v.is_empty()).unwrap_or(false);
+        if has_wayland && has_x11 {
+            std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
+        }
+    }
+
     // 抢在应用窗口出现之前记下"当前活动窗口":应用启动后主窗口是可见的,
     // 用户不按热键、直接点选条目时,这就是最合理的粘贴落点。
     #[cfg(target_os = "linux")]

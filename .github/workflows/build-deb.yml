@@ -104,7 +104,7 @@ jobs:
 
   # ---------------------------------------------------------------- macOS(M 系列)
   build-dmg:
-    runs-on: macos-14 # Apple Silicon(M 系列),无需交叉编译
+    runs-on: macos-15 # Apple Silicon(M 系列),无需交叉编译(macos-14 的 arm64 配置已不受支持)
     steps:
       - uses: actions/checkout@v4
 
